@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Simone Antonelli</title>
+
+<!-- SEO -->
+<meta name="description" content="Simone Antonelli — Ph.D. candidate at CISPA Helmholtz Center for Information Security, working on LLM safety and data-centric machine learning." />
+<meta name="author" content="Simone Antonelli" />
+<link rel="canonical" href="https://siantonelli.github.io/" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://siantonelli.github.io/" />
+<meta property="og:title" content="Simone Antonelli" />
+<meta property="og:description" content="Ph.D. candidate at CISPA. LLM safety and data-centric machine learning." />
+<meta property="og:image" content="https://siantonelli.github.io/assets/simone.jpeg" />
+
+<!-- Twitter card -->
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:site" content="@sntonelli" />
+<meta name="twitter:creator" content="@sntonelli" />
+
+<!-- Google Search Console (carried over from previous site so verification persists) -->
+<meta name="google-site-verification" content="hDA3AMf31FYDR4O0cr5UGJ7SXCLOmoDXKnQUt4x-X_g" />
+
+<!-- Favicon — copy favicon.svg from the old al-folio repo root into this repo root -->
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="styles.css" />
+
+<!-- Google Analytics 4 (carried over from previous site) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XCK458LS4R"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XCK458LS4R');
+</script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<div class="page">
+  <aside class="lateral-stripes left" aria-hidden="true">
+    <div class="rail-progress">
+      <div class="rp-cap-top">
+        <span class="pct">00%</span>
+        scrolled
+      </div>
+      <div class="rp-track">
+        <div class="rp-fill"></div>
+        <div class="rp-dot"></div>
+      </div>
+      <div class="rp-cap-bot">
+        waypoint
+        <span class="now">↓</span>
+      </div>
+    </div>
+  </aside>
+  <div id="app"></div>
+  <aside class="lateral-stripes right">
+    <nav class="rail-nav" aria-label="Section index">
+      <div class="group-label">Index</div>
+      <a href="#top" data-id="intro" class="is-active"><span class="tick"></span><span>Intro</span></a>
+      <a href="#news" data-id="news"><span class="tick"></span><span>News</span></a>
+      <a href="#publications" data-id="publications"><span class="tick"></span><span>Research</span></a>
+      <a href="#places" data-id="places"><span class="tick"></span><span>Hobbies</span></a>
+    </nav>
+  </aside>
+</div>
+
+<script>
+  // ----- lateral rails: scroll-progress (left) + section index (right) -----
+  (function () {
+    var page = document.querySelector('.page');
+    if (!page) return;
+
+    var pctEl  = document.querySelector('.rp-cap-top .pct');
+    var links  = Array.prototype.slice.call(document.querySelectorAll('.rail-nav a'));
+    var sectionCache = null;
+
+    function getSections() {
+      // sections are rendered by React after mount — re-query until they exist
+      if (sectionCache && sectionCache.length === links.length - 1) return sectionCache;
+      var out = [];
+      for (var i = 0; i < links.length; i++) {
+        var id = links[i].dataset.id;
+        if (id === 'intro') continue;
+        var el = document.getElementById(id);
+        if (!el) return null;
+        out.push({ id: id, el: el });
+      }
+      sectionCache = out;
+      return out;
+    }
+
+    function update() {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var y   = window.scrollY;
+      var pct = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      page.style.setProperty('--scroll-pct', (pct * 100).toFixed(2) + '%');
+      if (pctEl) pctEl.textContent = (Math.round(pct * 100) + '').padStart(2, '0') + '%';
+
+      var sections = getSections();
+      var activeId = 'intro';
+      if (sections) {
+        var probe = y + window.innerHeight * 0.35;
+        for (var i = 0; i < sections.length; i++) {
+          var top = sections[i].el.getBoundingClientRect().top + y;
+          if (top <= probe) activeId = sections[i].id;
+        }
+      }
+      for (var j = 0; j < links.length; j++) {
+        links[j].classList.toggle('is-active', links[j].dataset.id === activeId);
+      }
+    }
+
+    function onClick(e) {
+      var a = e.currentTarget;
+      var id = a.dataset.id;
+      e.preventDefault();
+      if (id === 'intro') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var top = el.getBoundingClientRect().top + window.scrollY - 40;
+        window.scrollTo({ top: top, behavior: 'smooth' });
+      }
+    }
+    links.forEach(function (a) { a.addEventListener('click', onClick); });
+
+    var raf = 0;
+    function onScroll() {
+      if (!raf) raf = requestAnimationFrame(function () { update(); raf = 0; });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+
+    // React mounts asynchronously — poll briefly for sections, then settle
+    update();
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      if (getSections() || tries > 40) {
+        clearInterval(iv);
+        update();
+      }
+    }, 100);
+  })();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script type="text/babel" src="components/hero.jsx"></script>
+<script type="text/babel" src="components/sections.jsx"></script>
+<script type="text/babel" src="components/globe.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="components/app.jsx"></script>
+
+</body>
+</html>
