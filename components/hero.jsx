@@ -71,14 +71,20 @@ function Hero() {
 
   function pronounceName() {
     // Try the StreamElements TTS endpoint first (proper Italian voice).
-    if (audioRef.current) {
+    // IMPORTANT for mobile (esp. iOS Safari): call .play() synchronously
+    // inside the user-gesture handler. Do NOT call .load() or set
+    // currentTime first — those can break the gesture chain on iOS and
+    // cause play() to reject silently.
+    const el = audioRef.current;
+    if (el) {
       try {
-        const el = audioRef.current;
-        el.load();
-        el.currentTime = 0;
+        // Try to rewind only if already started; ignore failures.
+        try { if (el.currentTime > 0) el.currentTime = 0; } catch (_) {}
         const p = el.play();
         setPlayingName(true);
-        if (p && p.catch) p.catch(() => {setPlayingName(false);fallbackToTTS();});
+        if (p && typeof p.then === "function") {
+          p.catch(() => { setPlayingName(false); fallbackToTTS(); });
+        }
         return;
       } catch (e) {/* fall through to TTS */}
     }
@@ -111,9 +117,9 @@ function Hero() {
     <header className="hero">
       <audio
         ref={audioRef}
-        preload="none"
+        preload="auto"
+        playsInline
         src="https://api.streamelements.com/kappa/v2/speech?voice=Giorgio&text=Simone"
-        crossOrigin="anonymous"
         onCanPlay={() => setHasAudio(true)}
         onEnded={() => setPlayingName(false)}
         onError={() => {setHasAudio(false);setPlayingName(false);}} />
