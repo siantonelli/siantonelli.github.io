@@ -207,7 +207,7 @@ const PUBS = [
       primaryClass={cs.LG},
       url={https://arxiv.org/abs/2605.22984}, 
 }`,
-  thumb: <img className="thumb-img" src="assets/teasers/ttt.png" alt="Teaser figure for Test-Time Training Undermines Safety Guardrails" />
+  thumb: <img className="thumb-img" src="assets/teasers/ttt.webp" alt="Teaser figure for Test-Time Training Undermines Safety Guardrails" />
 },
 {
   yr: "2026",
@@ -227,7 +227,7 @@ const PUBS = [
       primaryClass={cs.LG},
       url={https://arxiv.org/abs/2605.12759}, 
 }`,
-  thumb: <img className="thumb-img" src="assets/teasers/lightning.png" alt="Teaser figure for Predicting Channel Closures in the Lightning Network with Machine Learning" />
+  thumb: <img className="thumb-img" src="assets/teasers/lightning.webp" alt="Teaser figure for Predicting Channel Closures in the Lightning Network with Machine Learning" />
 },
 {
   yr: "2026",
@@ -249,7 +249,7 @@ year={2026},
 url={https://openreview.net/forum?id=fSwMCsBtTG},
 note={}
 }`,
-  thumb: <img className="thumb-img" src="assets/teasers/toast.png" alt="Teaser figure for TOAST: Transformer Optimization using Adaptive and Simple Transformations" />
+  thumb: <img className="thumb-img" src="assets/teasers/toast.webp" alt="Teaser figure for TOAST: Transformer Optimization using Adaptive and Simple Transformations" />
 },
 {
   yr: "2025",
@@ -271,7 +271,7 @@ year={2025},
 url={https://openreview.net/forum?id=tNyApIqDSJ},
 note={}
 }`,
-  thumb: <img className="thumb-img" src="assets/teasers/value.png" alt="Teaser figure for Node-Level Data Valuation on Graphs" />
+  thumb: <img className="thumb-img" src="assets/teasers/value.webp" alt="Teaser figure for Node-Level Data Valuation on Graphs" />
 },
 {
   yr: "2023",
@@ -297,7 +297,7 @@ note={}
   pdf = 	 {https://proceedings.mlr.press/v202/h-zargarbashi23a/h-zargarbashi23a.pdf},
   url = 	 {https://proceedings.mlr.press/v202/h-zargarbashi23a.html},
 }`,
-  thumb: <img className="thumb-img" src="assets/teasers/daps.png" alt="Teaser figure for Conformal Prediction Sets for Graph Neural Networks (DAPS)" />
+  thumb: <img className="thumb-img" src="assets/teasers/daps.webp" alt="Teaser figure for Conformal Prediction Sets for Graph Neural Networks (DAPS)" />
 },
 {
   yr: "2022",
@@ -323,7 +323,7 @@ note={}
   pdf = 	 {https://proceedings.mlr.press/v198/crisostomi22a/crisostomi22a.pdf},
   url = 	 {https://proceedings.mlr.press/v198/crisostomi22a.html},
 }`,
-  thumb: <img className="thumb-img" src="assets/teasers/protograph.png" alt="Teaser figure for Metric Based Few-Shot Graph Classification — prototypical networks architecture" />
+  thumb: <img className="thumb-img" src="assets/teasers/protograph.webp" alt="Teaser figure for Metric Based Few-Shot Graph Classification — prototypical networks architecture" />
 }];
 
 
