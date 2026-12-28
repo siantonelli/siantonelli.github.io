@@ -96,6 +96,7 @@ function Globe() {
   const dragRef = useGR({ dragging: false, startX: 0, startY: 0, startLambda: 0, startTilt: 0 });
   const rafRef = useGR(0);
   const lastRef = useGR(performance.now());
+  const rootRef = useGR(null);
 
   // Load world-atlas TopoJSON once.
   useGE(() => {
@@ -121,15 +122,24 @@ function Globe() {
 
   // Auto-rotate loop — paused while hovering or dragging.
   useGE(() => {
+    let away = false, lastTop = 0;
     function tick(now) {
-      const dt = (now - lastRef.current) / 1000;
-      lastRef.current = now;
-      if (dragRef.current.dragging || hover) {
-        rafRef.current = requestAnimationFrame(tick);
-        return;
-      }
-      setLambda((l) => l - dt * deg2rad(4));
       rafRef.current = requestAnimationFrame(tick);
+      const dt = (now - lastRef.current) / 1000;
+      // Below the screen, draw nothing while the page is still, and once a second
+      // while it scrolls: fast scrolling can show the globe before this loop runs.
+      // The next drawing adds all the time in between, so the angle stays right.
+      // screen.height, because pinch zoom on an iPhone shrinks innerHeight.
+      const { top } = rootRef.current.getBoundingClientRect();
+      const off = top > Math.max(window.innerHeight, screen.height) + 300;
+      const still = top === lastTop;
+      lastTop = top;
+      if (off && (still || dt < 1)) {away = true;return;}
+      lastRef.current = now;
+      if (dragRef.current.dragging || hover) return;
+      const turn = () => setLambda((l) => l - dt * deg2rad(4));
+      if (away) ReactDOM.flushSync(turn);else turn();
+      away = false;
     }
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
@@ -218,7 +228,7 @@ function Globe() {
   { transformOrigin: "50% 50%" };
 
   return (
-    <div className={"globe" + (dragging ? " dragging" : "") + (hover ? " zoomed" : "")}
+    <div ref={rootRef} className={"globe" + (dragging ? " dragging" : "") + (hover ? " zoomed" : "")}
     onPointerDown={onPointerDown}
     onPointerMove={onPointerMove}
     onPointerUp={onPointerUp}
