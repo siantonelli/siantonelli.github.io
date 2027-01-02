@@ -46,6 +46,12 @@ function Icon({ name }) {
   return ICONS[name];
 }
 
+// Shown in disguise against spam robots; clicking it uses the real address.
+const EMAIL = "simone[dot]antonelli[at]cispa[dot]de";
+function unmaskEmail(e) {
+  e.currentTarget.href = "mailto:" + EMAIL.replace("[at]", "@").replace(/\[dot\]/g, ".");
+}
+
 function Hero() {
   const [playingName, setPlayingName] = React.useState(false);
   const audioRef = React.useRef(null);
@@ -123,7 +129,7 @@ function Hero() {
           </span>
           <span className="contact-item">
             <Icon name="mail" />
-            <a href="mailto:simone[dot]antonelli[at]cispa[dot]de">simone[dot]antonelli[at]cispa[dot]de</a>
+            <a href={"mailto:" + EMAIL} onClick={unmaskEmail} onPointerDown={unmaskEmail}>{EMAIL}</a>
           </span>
         </div>
       </aside>
@@ -135,7 +141,6 @@ function Hero() {
               type="button"
               className={"name-pronounce-text" + (playingName ? " is-playing" : "")}
               onClick={pronounceName}
-              aria-label="Hear how to pronounce my name"
               title="Hear how to pronounce my name">Simone<sup className="pronounce-mark"><Icon name="speaker" /></sup></button>, a Ph.D. candidate at <a className="org-link" href="https://cispa.de" target="_blank" rel="noopener"><img className="org-favicon" src="https://www.google.com/s2/favicons?sz=64&domain=cispa.de" alt="" />CISPA Helmholtz Center for Information Security</a>, working with Aleksandar Bojchevski (<a href="https://cs.uni-koeln.de/tail" target="_blank" rel="noopener">Trustworthy Artificial Intelligence Lab</a>). I build tools for stress-testing large models and understanding what shapes their behavior.
           </p>
           <p>
