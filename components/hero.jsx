@@ -1,7 +1,5 @@
 // Hero — two-column: photo + identity card on left, bio on right.
 
-const { useState: useStateHero, useEffect: useEffectHero, useRef: useRefHero } = React;
-
 function Icon({ name }) {
   const ICONS = {
     scholar:
@@ -25,12 +23,6 @@ function Icon({ name }) {
         <path d="M20.5 2h-17A1.5 1.5 0 0 0 2 3.5v17A1.5 1.5 0 0 0 3.5 22h17a1.5 1.5 0 0 0 1.5-1.5v-17A1.5 1.5 0 0 0 20.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 1 1 8.3 6.5a1.78 1.78 0 0 1-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0 0 13 14.19a.66.66 0 0 0 0 .14V19h-3v-9h2.9v1.3a3.11 3.11 0 0 1 2.7-1.4c1.55 0 3.36.86 3.36 3.66z" />
       </svg>,
 
-    email:
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="3" y="5" width="18" height="14" rx="2" />
-        <path d="m3 7 9 6 9-6" />
-      </svg>,
-
     pin:
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M20 10c0 7-8 12-8 12s-8-5-8-12a8 8 0 0 1 16 0z" />
@@ -51,22 +43,17 @@ function Icon({ name }) {
       </svg>
 
   };
-  return ICONS[name] || null;
+  return ICONS[name];
 }
 
 function Hero() {
-  const [playingName, setPlayingName] = useStateHero(false);
-  const [hasAudio, setHasAudio] = useStateHero(false);
-  const audioRef = useRefHero(null);
+  const [playingName, setPlayingName] = React.useState(false);
+  const audioRef = React.useRef(null);
 
   // Pre-load TTS voices so the Italian voice is available on first click.
-  useEffectHero(() => {
-    if (typeof window === "undefined" || !window.speechSynthesis) return;
-    // calling getVoices() once triggers loading on some browsers
+  React.useEffect(() => {
+    if (!window.speechSynthesis) return;
     window.speechSynthesis.getVoices();
-    function onVoices() {/* keeps reference alive */}
-    window.speechSynthesis.addEventListener("voiceschanged", onVoices);
-    return () => window.speechSynthesis.removeEventListener("voiceschanged", onVoices);
   }, []);
 
   function pronounceName() {
@@ -76,53 +63,36 @@ function Hero() {
     // currentTime first — those can break the gesture chain on iOS and
     // cause play() to reject silently.
     const el = audioRef.current;
-    if (el) {
-      try {
-        // Try to rewind only if already started; ignore failures.
-        try { if (el.currentTime > 0) el.currentTime = 0; } catch (_) {}
-        const p = el.play();
-        setPlayingName(true);
-        if (p && typeof p.then === "function") {
-          p.catch(() => { setPlayingName(false); fallbackToTTS(); });
-        }
-        return;
-      } catch (e) {/* fall through to TTS */}
-    }
-    fallbackToTTS();
+    if (el.currentTime > 0) el.currentTime = 0;
+    setPlayingName(true);
+    el.play().catch(() => { setPlayingName(false); fallbackToTTS(); });
   }
 
   function fallbackToTTS() {
-    if (typeof window === "undefined" || !window.speechSynthesis) return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance("Simone");
-      u.lang = "it-IT";
-      u.rate = 0.9;
-      u.pitch = 1;
-      // Pick the highest-quality Italian voice we can find.
-      const voices = window.speechSynthesis.getVoices();
-      const italian = voices.filter((v) => /^it(-|_)?/i.test(v.lang));
-      // Prefer named-personality voices that tend to be higher quality (Alice on macOS, Federica, Luca, etc.)
-      const preferred = italian.find((v) => /Alice|Federica|Luca|Paolo|Cosimo|Eloisa/i.test(v.name)) || italian[0];
-      if (preferred) u.voice = preferred;
-      u.onstart = () => setPlayingName(true);
-      u.onend = () => setPlayingName(false);
-      u.onerror = () => setPlayingName(false);
-      window.speechSynthesis.speak(u);
-    } catch (e) {
-      setPlayingName(false);
-    }
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance("Simone");
+    u.lang = "it-IT";
+    u.rate = 0.9;
+    const voices = window.speechSynthesis.getVoices();
+    const italian = voices.filter((v) => /^it/i.test(v.lang));
+    // Prefer named-personality voices that tend to be higher quality (Alice on macOS, Federica, Luca, etc.)
+    const preferred = italian.find((v) => /Alice|Federica|Luca|Paolo|Cosimo|Eloisa/i.test(v.name)) || italian[0];
+    if (preferred) u.voice = preferred;
+    u.onstart = () => setPlayingName(true);
+    u.onend = () => setPlayingName(false);
+    u.onerror = () => setPlayingName(false);
+    window.speechSynthesis.speak(u);
   }
+
   return (
     <header className="hero">
       <audio
         ref={audioRef}
         preload="auto"
-        playsInline
         src="https://api.streamelements.com/kappa/v2/speech?voice=Giorgio&text=Simone"
-        onCanPlay={() => setHasAudio(true)}
         onEnded={() => setPlayingName(false)}
-        onError={() => {setHasAudio(false);setPlayingName(false);}} />
+        onError={() => setPlayingName(false)} />
       
       <aside className="left">
         <div className="left-center">
@@ -186,5 +156,3 @@ function Hero() {
     </header>);
 
 }
-
-window.Hero = Hero;

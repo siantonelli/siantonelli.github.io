@@ -1,7 +1,4 @@
-// News + Publications + Projects sections.
-// Papers and projects render as clickable cards.
-
-function SecHead({ title, count }) {
+function SecHead({ title }) {
   return (
     <div className="sec-head">
       <span className="title">{title}</span>
@@ -35,8 +32,8 @@ function News() {
   const visible = expanded ? NEWS : NEWS.slice(0, initial);
   const hidden = NEWS.length - initial;
   return (
-    <section className="section" id="news" data-screen-label="news">
-      <SecHead title="News" count={NEWS.length} />
+    <section className="section" id="news">
+      <SecHead title="News" />
       <div className="news-rows">
         {visible.map((n, i) =>
         <div className="news-row" key={i}>
@@ -62,27 +59,6 @@ function News() {
 
 /* ---------- Publications ---------- */
 
-function linkifyAbstract(text) {
-  if (!text) return text;
-  const re = /(https?:\/\/[^\s)]+)/g;
-  const out = [];
-  let last = 0;
-  let m;
-  let i = 0;
-  while ((m = re.exec(text)) !== null) {
-    if (m.index > last) out.push(text.slice(last, m.index));
-    const url = m[1];
-    const gh = url.match(/^https?:\/\/github\.com\/([^/]+\/[^/?#]+)/i);
-    const label = gh ? gh[1] : url.replace(/^https?:\/\//, "").replace(/\/$/, "");
-    out.push(
-      <a key={i++} href={url} target="_blank" rel="noopener">{label}</a>
-    );
-    last = m.index + url.length;
-  }
-  if (last < text.length) out.push(text.slice(last));
-  return out;
-}
-
 const PUBS = [
 {
   yr: "2026",
@@ -90,7 +66,6 @@ const PUBS = [
   authors: <span><b>S. Antonelli</b>*, M. S. Akhondzadeh*, A. Bojchevski</span>,
   venue: <React.Fragment>Trustworthy AI @ ICLR 2026 (<span className="venue-honor">Oral</span>)</React.Fragment>,
   featured: true,
-  pdf: "https://arxiv.org/pdf/2605.22984",
   paper: "https://arxiv.org/abs/2605.22984",
   project: "https://uoc-tail.github.io/ttt-jailbreak/",
   github: "https://github.com/UoC-tail/ttt-jailbreak",
@@ -111,7 +86,6 @@ const PUBS = [
   title: "Predicting Channel Closures in the Lightning Network with Machine Learning",
   authors: <span><b>S. Antonelli</b>, V. Davis, H. Rush, A. Potdevin, J. Shrader, V. Singh, E. Rossi</span>,
   venue: "arXiv preprint",
-  pdf: "https://arxiv.org/pdf/2605.12759",
   paper: "https://arxiv.org/abs/2605.12759",
   github: "https://github.com/AmbossTech/ln-channel-closure-prediction",
   abstract: "The Lightning Network (LN) is a second-layer protocol for Bitcoin designed to enable fast and cost-efficient off-chain transactions. Channels in the LN can be closed either by mutual agreement or unilaterally through a forced closure, which locks the involved capital for an extended period and degrades network reliability. In this paper, we study the problem of predicting channel closure types from publicly available gossip data, framing it as a temporal link classification task over the evolving channel graph. We construct a dataset spanning over two years of LN activity and benchmark a range of machine learning approaches, from MLPs to temporal graph neural networks and spectral encodings. Our experiments reveal that the dominant predictive signals are temporal and behavioural, namely how recently each endpoint was active and the per-node history of past closures, while the surrounding network topology provides no additional benefit. We find that a simple MLP operating on edge-level features, node-level event counts, and temporal patterns outperforms all graph-based approaches, and discuss how the inherent privacy of the LN, where critical information such as channel balances and payment flows remains hidden, fundamentally limits the predictability of closures from gossip data alone.",
@@ -132,7 +106,6 @@ const PUBS = [
   authors: <span>I. Cannistraci, <b>S. Antonelli</b>, E. Palumbo, T. M. Sutter, E. Rodolà, B. Rieck, J. E. Vogt</span>,
   venue: "TMLR",
   featured: true,
-  pdf: "https://openreview.net/pdf?id=fSwMCsBtTG",
   paper: "https://openreview.net/forum?id=fSwMCsBtTG",
   github: "https://github.com/icannistraci/toast",
   abstract: "Foundation models achieve state-of-the-art performance across different tasks, but their size and computational demands raise concerns about accessibility and sustainability. Existing efficiency methods often require additional retraining or finetuning, limiting their practicality. Recent findings suggest that deep neural networks exhibit internal representation similarities. While such similarities across different models have been exploited for enabling techniques such as model stitching and merging, intra-network redundancy remains underexplored as a source for efficiency gains. In this paper, we introduce Transformer Optimization using Adaptive and Simple Transformations (TOAST), a framework that exploits these redundancies to approximate entire transformer blocks with lightweight closed-form mappings, such as linear transformations or even the identity function, without any additional training. Across state-of-the-art pretrained vision models (e.g., ViT, DINOv2, DeiT) and datasets ranging from MNIST to ImageNet-1k, TOAST reduces parameters and computation while preserving, and in some cases improving, downstream performance. These results show that large portions of transformer depth can be replaced by trivial functions, opening a new perspective on efficient foundation models.",
@@ -154,7 +127,6 @@ note={}
   authors: <span><b>S. Antonelli</b>, A. Bojchevski</span>,
   venue: <React.Fragment>TMLR · ATTRIB @ NeurIPS 2024 · EDS 2024 (<a href="assets/eds-poster.pdf" target="_blank" rel="noopener" className="venue-link venue-honor">Best Poster ↗</a>)</React.Fragment>,
   featured: true,
-  pdf: "https://openreview.net/pdf?id=tNyApIqDSJ",
   paper: "https://openreview.net/forum?id=tNyApIqDSJ",
   github: "https://github.com/siantonelli/graph_valuation",
   abstract: "How much is a node worth? We answer this question using an emerging set of data valuation techniques, where the value of a data point is measured via its marginal contribution when added to the (training) dataset. Data valuation has been primarily studied in the i.i.d. setting, giving rise to methods like influence functions, leave-one-out estimation, data Shapley, and data Banzhaf. We conduct a comprehensive study of data valuation approaches applied to graph-structured models such as graph neural networks in a semi-supervised transductive setting. Since all nodes (labeled and unlabeled) influence both training and inference we construct various scenarios to understand the diverse mechanisms by which nodes can impact learning. We show that the resulting node values can be used to identify (positively and negatively) influential nodes, quantify model brittleness, detect poisoned data, and accurately predict counterfactuals.",
@@ -176,7 +148,6 @@ note={}
   authors: <span>S. H. Zargarbashi, <b>S. Antonelli</b>, A. Bojchevski</span>,
   venue: "ICML 2023",
   featured: true,
-  pdf: "https://proceedings.mlr.press/v202/h-zargarbashi23a/h-zargarbashi23a.pdf",
   paper: "https://proceedings.mlr.press/v202/h-zargarbashi23a.html",
   github: "https://github.com/soroushzargar/DAPS",
   abstract: "Despite the widespread use of graph neural networks (GNNs) we lack methods to reliably quantify their uncertainty. We propose a conformal procedure to equip GNNs with prediction sets that come with distribution-free guarantees – the output set contains the true label with arbitrarily high probability. Our post-processing procedure can wrap around any (pretrained) GNN, and unlike existing methods, results in meaningful sets even when the model provides only the top class. The key idea is to diffuse the node-wise conformity scores to incorporate neighborhood information. By leveraging the network homophily we construct sets with comparable or better efficiency (average size) and significantly improved singleton hit ratio (correct sets of size one). In addition to an extensive empirical evaluation, we investigate the theoretical conditions under which smoothing provably improves efficiency.",
@@ -202,7 +173,6 @@ note={}
   authors: <span>D. Crisostomi, <b>S. Antonelli</b>, V. Maiorca, L. Moschella, R. Marin, E. Rodolà</span>,
   venue: "Learning on Graphs (LoG) 2022",
   featured: true,
-  pdf: "https://proceedings.mlr.press/v198/crisostomi22a/crisostomi22a.pdf",
   paper: "https://proceedings.mlr.press/v198/crisostomi22a.html",
   github: "https://github.com/crisostomi/metric-few-shot-graph",
   abstract: "Few-shot graph classification is a novel yet promising emerging research field that still lacks the soundness of well-established research domains. Existing works often consider different benchmarks and evaluation settings, hindering comparison and, therefore, scientific progress. In this work, we start by providing an extensive overview of the possible approaches to solving the task, comparing the current state-of-the-art and baselines via a unified evaluation framework. Our findings show that while graph-tailored approaches have a clear edge on some distributions, easily adapted few-shot learning methods generally perform better. In fact, we show that it is sufficient to equip a simple metric learning baseline with a state-of-the-art graph embedder to obtain the best overall results. We then show that straightforward additions at the latent level lead to substantial improvements by introducing i) a task-conditioned embedding space ii) a MixUp-based data augmentation technique. Finally, we release a highly reusable codebase to foster research in the field, offering modular and extensible implementations of all the relevant techniques.",
@@ -242,8 +212,8 @@ function PubEntry({ p }) {
 
         <div className="pub-actions">
           <div className="pub-actions-left">
-            {(p.paper || p.pdf) &&
-            <a className="pub-pill" href={p.paper || p.pdf} target="_blank" rel="noopener">paper →</a>
+            {p.paper &&
+            <a className="pub-pill" href={p.paper} target="_blank" rel="noopener">paper →</a>
             }
             <button
               type="button"
@@ -255,9 +225,6 @@ function PubEntry({ p }) {
               className={"pub-pill" + (open.bib ? " on" : "")}
               onClick={() => toggle("bib")}>
               bibtex {open.bib ? "↑" : "↓"}</button>
-            {p.blog &&
-            <a className="pub-pill" href={p.blog} target="_blank" rel="noopener">blog →</a>
-            }
           </div>
           {(p.project || p.github) &&
           <div className="pub-link-cards">
@@ -273,7 +240,7 @@ function PubEntry({ p }) {
             }
             {p.github &&
             <a className="gh-card" href={p.github} target="_blank" rel="noopener">
-                <GhIcon />
+                <Icon name="github" />
                 <div className="gh-card-text">
                   <div className="gh-card-label">CODE</div>
                   <div className="gh-card-repo">{p.github.replace("https://github.com/", "")}</div>
@@ -288,7 +255,7 @@ function PubEntry({ p }) {
         {open.abs &&
         <div className="pub-collapse">
             <div className="pub-collapse-label">Abstract</div>
-            <p className="pub-collapse-body">{linkifyAbstract(p.abstract)}</p>
+            <p className="pub-collapse-body">{p.abstract}</p>
           </div>
         }
         {open.bib &&
@@ -302,17 +269,9 @@ function PubEntry({ p }) {
 
 }
 
-function GhIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="18" height="18">
-      <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-    </svg>);
-
-}
-
 function GlobeIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="18" height="18">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="10" />
       <ellipse cx="12" cy="12" rx="4" ry="10" />
       <line x1="2" y1="12" x2="22" y2="12" />
@@ -322,8 +281,8 @@ function GlobeIcon() {
 
 function Publications() {
   return (
-    <section className="section" id="publications" data-screen-label="publications">
-      <SecHead title="Research" count={PUBS.length} />
+    <section className="section" id="publications">
+      <SecHead title="Research" />
       <div className="pub-list">
         {PUBS.map((p, i) => <PubEntry key={i} p={p} />)}
       </div>
@@ -345,14 +304,7 @@ function Colophon() {
         &nbsp;·&nbsp;
         <a href="https://www.linkedin.com/in/siantonelli" target="_blank" rel="noopener">linkedin</a>
       </div>
-      <div className="right">
-        <div>© {new Date().getFullYear()} Simone Antonelli. All rights reserved.</div>
-      </div>
+      <div className="right">© {new Date().getFullYear()} Simone Antonelli. All rights reserved.</div>
     </footer>);
 
 }
-
-window.News = News;
-window.Publications = Publications;
-window.Colophon = Colophon;
-window.SecHead = SecHead;
