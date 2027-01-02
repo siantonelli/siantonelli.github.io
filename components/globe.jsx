@@ -5,6 +5,7 @@ const GLOBE_R = 170;
 const GLOBE_CX = 200;
 const GLOBE_CY = 200;
 const TILT_DEG = 18;
+const DRAG_DEG = 0.012 * 180 / Math.PI; // turn per pixel dragged
 
 // Cities Simone has been to. `kind: "lived"` marks places he's called home;
 // everything else is travel. The country counter is derived at render time.
@@ -84,8 +85,6 @@ function Globe() {
   const [hover, setHover] = React.useState(null);
   const [dragging, setDragging] = React.useState(false);
   const [features, setFeatures] = React.useState(null);
-  const dragRef = React.useRef({ dragging: false, startX: 0, startY: 0, startLambda: 0, startTilt: 0 });
-  const lastRef = React.useRef(performance.now());
   const rootRef = React.useRef(null);
 
   // Load world-atlas TopoJSON once.
@@ -101,12 +100,14 @@ function Globe() {
     });
   }, []);
 
-  // Auto-rotate loop — paused while hovering or dragging.
+  // Auto-rotate loop — off while hovering or dragging, and for visitors who
+  // asked their system for less motion.
   React.useEffect(() => {
-    let away = false, lastTop = 0, raf;
+    if (hover || dragging || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let last = performance.now(), away = false, lastTop = 0, raf;
     function tick(now) {
       raf = requestAnimationFrame(tick);
-      const dt = (now - lastRef.current) / 1000;
+      const dt = (now - last) / 1000;
       // Below the screen, draw nothing while the page is still, and once a second
       // while it scrolls: fast scrolling can show the globe before this loop runs.
       // The next drawing adds all the time in between, so the angle stays right.
@@ -116,42 +117,38 @@ function Globe() {
       const still = top === lastTop;
       lastTop = top;
       if (off && (still || dt < 1)) {away = true;return;}
-      lastRef.current = now;
-      if (dragRef.current.dragging || hover) return;
+      last = now;
       const turn = () => setLambda((l) => l - dt * 4);
       if (away) ReactDOM.flushSync(turn);else turn();
       away = false;
     }
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [hover]);
+  }, [hover, dragging]);
 
   function onPointerDown(e) {
     e.preventDefault();
-    dragRef.current = {
-      dragging: true,
-      startX: e.clientX, startY: e.clientY,
-      startLambda: lambda, startTilt: tilt
-    };
-    setDragging(true);
     e.target.setPointerCapture(e.pointerId);
-  }
-  function onPointerMove(e) {
-    if (!dragRef.current.dragging) return;
-    const dx = e.clientX - dragRef.current.startX;
-    const dy = e.clientY - dragRef.current.startY;
-    setLambda(dragRef.current.startLambda + dx * (0.012 * 180 / Math.PI));
-    // Vertical drag tilts. Clamp so the north pole never crosses past
-    // horizontal (no upside-down globe).
-    const TILT_MIN = -65;
-    const TILT_MAX = 80;
-    const next = dragRef.current.startTilt + dy * (0.012 * 180 / Math.PI);
-    setTilt(Math.max(TILT_MIN, Math.min(TILT_MAX, next)));
-  }
-  function onPointerUp() {
-    dragRef.current.dragging = false;
-    setDragging(false);
-    lastRef.current = performance.now();
+    setDragging(true);
+    const x = e.clientX, y = e.clientY;
+    // Listen on the window: the country or pin that was grabbed is removed from
+    // the page when it turns out of sight, and its events stop with it.
+    function move(e) {
+      if (!e.buttons) return end();
+      setLambda(lambda + (e.clientX - x) * DRAG_DEG);
+      // Vertical drag tilts. Clamp so the north pole never crosses past
+      // horizontal (no upside-down globe).
+      setTilt(Math.max(-65, Math.min(80, tilt + (e.clientY - y) * DRAG_DEG)));
+    }
+    function end() {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      setDragging(false);
+    }
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
   }
 
   // d3 orthographic projection — built once, mutated each render.
@@ -192,8 +189,7 @@ function Globe() {
   if (hover) {
     readout = `${hover.toUpperCase()} · ${hoveredPin.country}`;
   } else {
-    const centerLon = -lambda;
-    let cl = (centerLon + 540) % 360 - 180;
+    const cl = ((540 - lambda) % 360 + 360) % 360 - 180; // longitude in view, -180 to 180
     readout = `view · ${Math.abs(cl).toFixed(0)}°${cl >= 0 ? "E" : "W"}`;
   }
 
@@ -207,10 +203,7 @@ function Globe() {
 
   return (
     <div ref={rootRef} className={"globe" + (dragging ? " dragging" : "") + (hover ? " zoomed" : "")}
-    onPointerDown={onPointerDown}
-    onPointerMove={onPointerMove}
-    onPointerUp={onPointerUp}
-    onPointerCancel={onPointerUp}>
+    onPointerDown={onPointerDown}>
       <svg viewBox="0 0 400 400" className="globe-svg" style={zoomOriginStyle}>
         <defs>
           <radialGradient id="globeShade" cx="38%" cy="30%" r="75%">
