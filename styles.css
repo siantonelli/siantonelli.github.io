@@ -295,6 +295,7 @@ a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 }
 .hero .bio p + p { margin-top: 0.85em; }
 .hero .bio a { border-bottom: 1px solid var(--rule-strong); color: var(--ink); }
+.hero .bio a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 .hero .bio strong {
   color: #d56062;
   background: rgba(167, 190, 211, 0.2);
@@ -360,6 +361,7 @@ a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 .news-row .body em { font-style: italic; color: var(--ink); }
 .news-row .body b { font-weight: 600; color: var(--ink); }
 .news-row .body a { border-bottom: 1px solid var(--rule-strong); color: var(--ink); }
+.news-row .body a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 
 /* ---------- show more button ---------- */
 .show-more {
@@ -776,7 +778,7 @@ a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 /* ---------- page layout ---------- */
 .page {
   display: grid;
-  grid-template-columns: 1fr minmax(0, 1280px) 1fr;
+  grid-template-columns: minmax(110px, 1fr) minmax(0, 1280px) minmax(110px, 1fr);
   max-width: 1860px;
   margin: 0 auto;
 }
@@ -907,16 +909,4 @@ a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 @media (max-width: 1180px) {
   .page { grid-template-columns: 1fr; }
   .lateral-stripes { display: none; }
-}
-@media (min-width: 1181px) and (max-width: 1480px) {
-  .page {
-    grid-template-columns: 110px minmax(0, 1280px) 110px;
-  }
-  .rail-nav a span:last-child {
-    /* trim long labels gracefully if needed */
-    max-width: 80px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 }

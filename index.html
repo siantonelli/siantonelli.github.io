@@ -76,26 +76,28 @@
   // ----- lateral rails: scroll-progress (left) + section index (right) -----
   (function () {
     var track = document.querySelector('.rp-track');
-
-    var pctEl  = document.querySelector('.rp-cap-top .pct');
-    var links  = document.querySelectorAll('.rail-nav a');
+    var pctEl = document.querySelector('.rp-cap-top .pct');
+    var links = document.querySelectorAll('.rail-nav a');
 
     function update() {
-      var doc = document.documentElement;
-      var max = doc.scrollHeight - window.innerHeight;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
       var y   = window.scrollY;
       var pct = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
       track.style.setProperty('--scroll-pct', (pct * 100).toFixed(2) + '%');
       pctEl.textContent = (Math.round(pct * 100) + '').padStart(2, '0') + '%';
 
+      // Active is the last section that starts above the marker line. In tall
+      // windows the last one never gets that high, so the page's end counts too.
+      var marker = Math.min(window.innerHeight * 0.35, 350);
+      var atEnd = max > 0 && y >= max - 2;
       var activeId = 'intro';
       links.forEach(function (a) {
         var el = document.getElementById(a.dataset.id);
-        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.35) activeId = a.dataset.id;
+        if (el && (atEnd || el.getBoundingClientRect().top <= marker)) activeId = a.dataset.id;
       });
-      for (var j = 0; j < links.length; j++) {
-        links[j].classList.toggle('is-active', links[j].dataset.id === activeId);
-      }
+      links.forEach(function (a) {
+        a.classList.toggle('is-active', a.dataset.id === activeId);
+      });
     }
 
     function onClick(e) {
@@ -120,16 +122,8 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
 
-    // React mounts asynchronously — poll briefly for sections, then settle
-    update();
-    var tries = 0;
-    var iv = setInterval(function () {
-      tries++;
-      if (document.getElementById('places') || tries > 40) {
-        clearInterval(iv);
-        update();
-      }
-    }, 100);
+    // site.js has drawn the sections by then
+    document.addEventListener('DOMContentLoaded', update);
   })();
 </script>
 

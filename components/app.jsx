@@ -10,4 +10,7 @@ function App() {
   );
 }
 
-ReactDOM.createRoot(document.getElementById("app")).render(<App />);
+// flushSync draws the page right now: the browser needs the sections to be there
+// when it looks for the target of a link like /#news.
+const root = ReactDOM.createRoot(document.getElementById("app"));
+ReactDOM.flushSync(() => root.render(<App />));
