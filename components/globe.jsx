@@ -1,6 +1,5 @@
 // Realistic rotating globe powered by d3-geo + world-atlas TopoJSON.
-// Country geometry comes from naturalearthdata.com (110m, public domain),
-// served by jsdelivr.
+// Country geometry comes from naturalearthdata.com (110m, public domain).
 
 const GLOBE_R = 170;
 const GLOBE_CX = 200;
@@ -91,7 +90,7 @@ function Globe() {
 
   // Load world-atlas TopoJSON once.
   React.useEffect(() => {
-    fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").
+    fetch("vendor/countries-110m.json").
     then((r) => r.json()).
     then((topo) => {
       const fc = window.topojson.feature(topo, topo.objects.countries);
